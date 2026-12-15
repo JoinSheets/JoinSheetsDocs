@@ -539,7 +539,7 @@ flowchart TB
   F --> G("Render the Table screen")
   G --> H{"Two frames confirmed"}
   H -- yes --> I("Flag cleared")
-  H -- no -- tab restarted --> A
+  H -- "no -- tab restarted" --> A
   classDef stage fill:#f2f5f7,stroke:#141010,stroke-width:2px,color:#141010
   class A,B,C,D,E,F,G,H,I stage
 {{< /mermaid >}}
