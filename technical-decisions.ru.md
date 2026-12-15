@@ -12,7 +12,7 @@ description = "Как устроен JoinSheets: технические треб
 
 Здесь же — то, чего нет ни на той странице, ни где-либо ещё в документации:
 точные **контракты данных**, которые приложение ожидает от поставщика
-источников. Без данных проект не имеет смысла: поэтому им отведён отдельный,
+источников. Без данных проект не имеет смысла, поэтому им отведён отдельный,
 самый подробный раздел.
 
 ## Технические требования
@@ -107,30 +107,32 @@ JoinSheets создавался как часть другого, более м�
 
 {{< mermaid >}}
 flowchart TB
-  UTIL[util.js] --> DATA[dataset.js]
-  FORM[formula.js] --> ENT[entities.js]
-  DATA --> STORE[store.js]
+  UTIL("util.js") --> DATA("dataset.js")
+  FORM("formula.js") --> ENT("entities.js")
+  DATA --> STORE("store.js")
   ENT --> STORE
-  EFF[effects.js] --> STORE
-  EFF --> VC[view-common.js]
+  EFF("effects.js") --> STORE
+  EFF --> VC("view-common.js")
   DATA --> VC
-  STORE --> VB[view-build.js]
+  STORE --> VB("view-build.js")
   DATA --> VB
   ENT --> VB
   VC --> VB
-  STORE --> VE[view-entities.js]
+  STORE --> VE("view-entities.js")
   ENT --> VE
   FORM --> VE
   VC --> VE
-  DATA --> VT[view-table.js]
+  DATA --> VT("view-table.js")
   ENT --> VT
   VC --> VT
-  STORE --> MAIN[main.js]
-  EXP[export.js] --> MAIN
-  THEME[theme.js] --> MAIN
+  STORE --> MAIN("main.js")
+  EXP("export.js") --> MAIN
+  THEME("theme.js") --> MAIN
   VB --> MAIN
   VE --> MAIN
   VT --> MAIN
+  classDef stage fill:#f2f5f7,stroke:#141010,stroke-width:2px,color:#141010
+  class UTIL,DATA,FORM,ENT,STORE,EFF,VC,VB,VE,VT,MAIN,EXP,THEME stage
 {{< /mermaid >}}
 
 Чтобы схема читалась, на ней не показаны два модуля, которые использует почти
@@ -166,21 +168,25 @@ flowchart TB
 
 {{< mermaid >}}
 flowchart TB
-  H[index.html создаёт window.DS] --> B[main.js initialBoot]
-  B -- loadManifest data --> M[window.DS_MANIFEST]
-  B -- манифест не найден --> S[откат на sample-data]
+  H("index.html создаёт window.DS") --> B("main.js initialBoot")
+  B -- loadManifest data --> M("window.DS_MANIFEST")
+  B -- манифест не найден --> S("откат на sample-data")
   S --> M
-  M --> FR[manifest.imports.js и фрагменты]
-  FR --> MM[mergeManifests при чтении]
-  MM --> ST[Состояние стора manifest и dataDir]
-  B --> BP[base.js — window.DS_BASE_PRESET]
-  BP --> P[Пресет по умолчанию]
-  ST --> BD[buildDataset]
+  M --> FR("manifest.imports.js и фрагменты")
+  FR --> MM("mergeManifests при чтении")
+  MM --> ST("Состояние стора manifest и dataDir")
+  B --> BP("base.js — window.DS_BASE_PRESET")
+  BP --> P("Пресет по умолчанию")
+  ST --> BD("buildDataset")
   P --> BD
-  BD -- loadSourceScript на каждый источник --> SRC[window.DS.sources]
-  SRC --> COL[Вызов геттеров только нужных колонок]
-  COL --> J[Связки, условия, типизация, слияния, формулы]
-  J --> DS[Датасет в сторе]
+  BD -- loadSourceScript на каждый источник --> SRC("window.DS.sources")
+  SRC --> COL("Вызов геттеров только нужных колонок")
+  COL --> J("Связки, условия, типизация, слияния, формулы")
+  J --> DS("Датасет в сторе")
+  classDef stage fill:#f2f5f7,stroke:#141010,stroke-width:2px,color:#141010
+  classDef io fill:#6e6e73,stroke:#141010,stroke-width:2px,color:#ffffff
+  class B,M,S,FR,MM,ST,BP,P,BD,COL,J,DS stage
+  class H,SRC io
 {{< /mermaid >}}
 
 Несколько деталей этой схемы, которые стоит знать:
@@ -228,13 +234,17 @@ JavaScript (см. [Функциональные возможности](../funct
 
 {{< mermaid >}}
 flowchart LR
-  MF[manifest.js — каталог источников] --> A[Экран Данные — список источников, полей, свежесть]
-  MI[manifest.imports.js — индекс фрагментов] --> MF2[Фрагменты манифеста]
+  MF("manifest.js — каталог источников") --> A("Экран Данные — список источников, полей, свежесть")
+  MI("manifest.imports.js — индекс фрагментов") --> MF2("Фрагменты манифеста")
   MF2 --> A
-  BP[base.js — пресет по умолчанию] --> A
-  A -- выбор пользователя --> L[Загрузка выбранных источников]
-  L --> SF[Файл источника — meta и columns]
-  SF --> T[Таблица]
+  BP("base.js — пресет по умолчанию") --> A
+  A -- выбор пользователя --> L("Загрузка выбранных источников")
+  L --> SF("Файл источника — meta и columns")
+  SF --> T("Таблица")
+  classDef stage fill:#f2f5f7,stroke:#141010,stroke-width:2px,color:#141010
+  classDef io fill:#6e6e73,stroke:#141010,stroke-width:2px,color:#ffffff
+  class MF2,A,L,T stage
+  class MF,MI,BP,SF io
 {{< /mermaid >}}
 
 ### Манифест: `data/manifest.js`
@@ -356,7 +366,8 @@ window.DS.sources["CRM"] = {
 внутри него не материализуется в объекты в памяти. Практическое следствие прямо
 противоположно интуиции о «большом файле»: сузив выбор полей на экране
 «Данные», можно работать с данными, которые целиком в память браузера не
-поместились бы — невыбранное поле не просто не показывается, издержки нулевые.
+поместились бы — невыбранное поле не просто не показывается, а не создаёт
+никаких издержек.
 
 ### Фрагменты манифеста: `manifest.imports.js`
 
@@ -428,12 +439,16 @@ window.DS.sources["CRM"] = {
 
 {{< mermaid >}}
 flowchart LR
-  UI[Обработчик в слое представления] -- dispatch --> R[reducer]
-  R --> S[Новое состояние]
-  S --> SUB[Подписчик render]
-  SUB --> DOM[DOM через el из util.js]
-  SUB -- побочные эффекты --> EFF[effects.js — storage, prefs, download]
+  UI("Обработчик в слое представления") -- dispatch --> R("reducer")
+  R --> S("Новое состояние")
+  S --> SUB("Подписчик render")
+  SUB --> DOM("DOM через el из util.js")
+  SUB -- побочные эффекты --> EFF("effects.js — storage, prefs, download")
   DOM --> UI
+  classDef stage fill:#f2f5f7,stroke:#141010,stroke-width:2px,color:#141010
+  classDef io fill:#6e6e73,stroke:#141010,stroke-width:2px,color:#ffffff
+  class UI,R,S,SUB stage
+  class DOM,EFF io
 {{< /mermaid >}}
 
 Редьюсер разбит на доменные редьюсеры по префиксу действия: `preset/*`,
@@ -500,15 +515,17 @@ DOM в приложении нет и библиотеку ради этого �
 
 {{< mermaid >}}
 flowchart TB
-  A[Старт вкладки] --> B{Флаг renderWatchdog поднят}
-  B -- нет --> C[Применить сохранённый пресет]
-  B -- да --> D[Применить пустой пресет и показать сообщение]
-  D --> E[Сохранённый пресет восстановить — открыть вручную на экране Данные]
-  C --> F[buildDataset поднимает флаг]
-  F --> G[Рендер экрана Таблица]
-  G --> H{Два кадра подтверждены}
-  H -- да --> I[Флаг снят]
+  A("Старт вкладки") --> B{"Флаг renderWatchdog поднят"}
+  B -- нет --> C("Применить сохранённый пресет")
+  B -- да --> D("Применить пустой пресет и показать сообщение")
+  D --> E("Сохранённый пресет восстановить — открыть вручную на экране Данные")
+  C --> F("buildDataset поднимает флаг")
+  F --> G("Рендер экрана Таблица")
+  G --> H{"Два кадра подтверждены"}
+  H -- да --> I("Флаг снят")
   H -- нет — вкладка перезапущена --> A
+  classDef stage fill:#f2f5f7,stroke:#141010,stroke-width:2px,color:#141010
+  class A,B,C,D,E,F,G,H,I stage
 {{< /mermaid >}}
 
 Работает это так:
@@ -527,7 +544,6 @@ flowchart TB
   завершена.
 - **Проверяется при старте.** Если на старте вкладки флаг всё ещё поднят,
   значит предыдущая попытка не дошла до подтверждённого кадра. Тогда
-
   применяется гарантированно пустой пресет — именно пустой, а не пресет
   каталога: `base.js` может оказаться тем же самым тяжёлым набором, — и
   показывается понятное объяснение произошедшего.
